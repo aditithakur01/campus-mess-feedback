@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Mess Feedback & Crowd Pulse</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .container { max-width: 680px; margin: 0 auto; }
+    .card { background: #1e293b; border-radius: 12px; padding: 20px; margin-bottom: 18px; border: 1px solid #334155; }
+    h1 { font-size: 1.5rem; margin-bottom: 6px; color: #38bdf8; }
+    p.sub { color: #94a3b8; margin-top: 0; font-size: 0.9rem; }
+    label { display: block; margin: 12px 0 6px; font-weight: 600; font-size: 0.9rem; }
+    select, input, textarea, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; }
+    button { background: #0284c7; border: none; font-weight: 600; margin-top: 14px; cursor: pointer; }
+    button:hover { background: #0369a1; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+    .stat-box { background: #0f172a; padding: 12px; border-radius: 8px; }
+    .stat-num { font-size: 1.3rem; font-weight: 700; color: #38bdf8; }
+    .item { border-bottom: 1px solid #334155; padding: 10px 0; }
+    .item:last-child { border-bottom: none; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; background: #334155; margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Campus Mess Feedback & Crowd Pulse</h1>
+      <p class="sub">Real-time meal quality rating & live mess crowd tracker</p>
+      <div class="stats">
+        <div class="stat-box"><div class="stat-num" id="avgRating">4.2</div><div>Avg Rating</div></div>
+        <div class="stat-box"><div class="stat-num" id="crowdStatus">Moderate</div><div>Crowd Level</div></div>
+        <div class="stat-box"><div class="stat-num" id="totalCount">2</div><div>Total Logs</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label for="meal">Select Meal</label>
+      <select id="meal">
+        <option value="Breakfast">Breakfast</option>
+        <option value="Lunch" selected>Lunch</option>
+        <option value="Snacks">Evening Snacks</option>
+        <option value="Dinner">Dinner</option>
+      </select>
+
+      <label for="rating">Food Quality Rating (1 - 5)</label>
+      <select id="rating">
+        <option value="5">5 - Excellent</option>
+        <option value="4" selected>4 - Good</option>
+        <option value="3">3 - Average</option>
+        <option value="2">2 - Below Average</option>
+        <option value="1">1 - Poor</option>
+      </select>
+
+      <label for="crowd">Current Mess Crowd</label>
+      <select id="crowd">
+        <option value="Low">Low (No Queue)</option>
+        <option value="Moderate" selected>Moderate (5-10 min wait)</option>
+        <option value="High">High (Long Queue)</option>
+      </select>
+
+      <label for="comment">Quick Feedback</label>
+      <textarea id="comment" rows="2" placeholder="e.g. Roti was fresh, minimal queue near counter 2"></textarea>
+
+      <button onclick="submitFeedback()">Submit Pulse</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Recent Student Logs</h3>
+      <div id="feedList"></div>
+    </div>
+  </div>
+
+  <script>
+    const defaultData = [
+      { meal: "Lunch", rating: 4, crowd: "Moderate", comment: "Dal and paneer tasted fresh; 5 min wait.", time: "12:35 PM" },
+      { meal: "Breakfast", rating: 5, crowd: "Low", comment: "Hot poha & chai ready without queue.", time: "08:20 AM" }
+    ];
+
+    let logs = JSON.parse(localStorage.getItem("messLogs")) || defaultData;
+
+    function render() {
+      const list = document.getElementById("feedList");
+      list.innerHTML = logs.map(item => `
+        <div class="item">
+          <div><span class="badge">${item.meal}</span><span class="badge">⭐ ${item.rating}/5</span><span class="badge">Crowd: ${item.crowd}</span><small style="color:#94a3b8">${item.time}</small></div>
+          <div style="margin-top:6px;font-size:0.92rem;">${item.comment || "No comment"}</div>
+        </div>
+      `).join("");
+
+      const avg = (logs.reduce((s, x) => s + Number(x.rating), 0) / logs.length).toFixed(1);
+      document.getElementById("avgRating").innerText = avg;
+      document.getElementById("crowdStatus").innerText = logs[0].crowd;
+      document.getElementById("totalCount").innerText = logs.length;
+    }
+
+    function submitFeedback() {
+      const meal = document.getElementById("meal").value;
+      const rating = document.getElementById("rating").value;
+      const crowd = document.getElementById("crowd").value;
+      const comment = document.getElementById("comment").value.trim();
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      logs.unshift({ meal, rating, crowd, comment, time });
+      localStorage.setItem("messLogs", JSON.stringify(logs));
+      document.getElementById("comment").value = "";
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
